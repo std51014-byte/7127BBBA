@@ -1,0 +1,280 @@
+-- [[ ABDUL PREMIUM HUB v6.0 - PRISON LIFE GOD MODE ]]
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local LocalPlayer = Players.LocalPlayer
+local guiName = "AbdulPrisonLifeHub"
+
+-- เคลียร์ของเก่าป้องกันบั๊กซ้อน
+if CoreGui:FindFirstChild(guiName) then CoreGui[guiName]:Destroy() end
+if LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild(guiName) then LocalPlayer.PlayerGui[guiName]:Destroy() end
+
+-- [ ตั้งค่าธีมฟ้านินจา ]
+local mainColor = Color3.fromRGB(24, 28, 37)
+local panelColor = Color3.fromRGB(32, 38, 52)
+local accentColor = Color3.fromRGB(0, 160, 255)
+local textColor = Color3.fromRGB(255, 255, 255)
+
+-- [ ตั้งค่าระบบเกรียน ]
+_G.SuperSpeed = false
+_G.Invisibility = false
+_G.KillAura = false
+_G.SuperPunch = false
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = guiName
+screenGui.ResetOnSpawn = false
+pcall(function() screenGui.Parent = CoreGui end)
+if not screenGui.Parent then screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+
+-- ==========================================
+-- 🥷 ปุ่มเปิด/ปิด เมนูวงกลม
+-- ==========================================
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Name = "ToggleIcon"
+toggleBtn.Parent = screenGui
+toggleBtn.Size = UDim2.new(0, 55, 0, 55)
+toggleBtn.Position = UDim2.new(0.05, 0, 0.25, 0)
+toggleBtn.BackgroundColor3 = mainColor
+toggleBtn.Text = "อับดุล"
+toggleBtn.TextColor3 = accentColor
+toggleBtn.TextSize = 15
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.ZIndex = 100
+
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(1, 0)
+local btnStroke = Instance.new("UIStroke", toggleBtn)
+btnStroke.Color = accentColor
+btnStroke.Thickness = 2
+
+-- ==========================================
+-- 💻 หน้าต่างเมนูหลัก (เด้งทันที ไม่มีโหลด)
+-- ==========================================
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Parent = screenGui
+mainFrame.Size = UDim2.new(0, 300, 0, 350)
+mainFrame.Position = UDim2.new(0.5, -150, 0.5, -175)
+mainFrame.BackgroundColor3 = mainColor
+mainFrame.Visible = true
+mainFrame.ZIndex = 10
+
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 12)
+local frameStroke = Instance.new("UIStroke", mainFrame)
+frameStroke.Color = accentColor
+frameStroke.Thickness = 2
+
+local header = Instance.new("Frame", mainFrame)
+header.Size = UDim2.new(1, 0, 0, 45)
+header.BackgroundColor3 = panelColor
+header.ZIndex = 11
+Instance.new("UICorner", header).CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel", header)
+title.Size = UDim2.new(1, 0, 1, 0)
+title.BackgroundTransparency = 1
+title.Text = "✨ อับดุล HUB - Prison Life"
+title.TextColor3 = textColor
+title.TextSize = 16
+title.Font = Enum.Font.GothamBold
+title.TextAlignment = Enum.TextAlignment.Center
+title.ZIndex = 12
+
+local contentFrame = Instance.new("Frame", mainFrame)
+contentFrame.Size = UDim2.new(1, -20, 1, -65)
+contentFrame.Position = UDim2.new(0, 10, 0, 55)
+contentFrame.BackgroundTransparency = 1
+contentFrame.ZIndex = 11
+
+local layout = Instance.new("UIListLayout", contentFrame)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Padding = UDim.new(0, 8)
+
+-- ฟังก์ชันสร้างปุ่มเมนู
+local function createToggle(text, globalVar, callback)
+    local frame = Instance.new("Frame", contentFrame)
+    frame.Size = UDim2.new(1, 0, 0, 46)
+    frame.BackgroundColor3 = panelColor
+    frame.ZIndex = 15
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
+
+    local label = Instance.new("TextLabel", frame)
+    label.Size = UDim2.new(0.65, 0, 1, 0)
+    label.Position = UDim2.new(0, 12, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = textColor
+    label.TextSize = 14
+    label.Font = Enum.Font.GothamBold
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.ZIndex = 16
+
+    local switch = Instance.new("TextButton", frame)
+    switch.Size = UDim2.new(0, 70, 0, 28)
+    switch.Position = UDim2.new(1, -82, 0.5, -14)
+    switch.BackgroundColor3 = Color3.fromRGB(55, 62, 78)
+    switch.Text = "ปิด"
+    switch.TextColor3 = textColor
+    switch.Font = Enum.Font.GothamBold
+    switch.TextSize = 13
+    switch.ZIndex = 16
+    Instance.new("UICorner", switch).CornerRadius = UDim.new(0, 6)
+
+    switch.MouseButton1Click:Connect(function()
+        _G[globalVar] = not _G[globalVar]
+        if _G[globalVar] then
+            switch.BackgroundColor3 = accentColor
+            switch.Text = "เปิด"
+            callback(true)
+        else
+            switch.BackgroundColor3 = Color3.fromRGB(55, 62, 78)
+            switch.Text = "ปิด"
+            callback(false)
+        end
+    end)
+end
+
+-- ==========================================
+-- ⚡ ระบบฟังก์ชันการเกรียนระดับเทพ
+-- ==========================================
+
+-- 1. ระบบวิ่งไวไม่บั๊ก (Speed Hack)
+createToggle("⚡ วิ่งเร็วระดับพระเจ้า", "SuperSpeed", function(state)
+    if state then
+        _G.SpeedLoop = RunService.Heartbeat:Connect(function()
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+                LocalPlayer.Character.Humanoid.WalkSpeed = 100 -- ความเร็วสะใจ
+            end
+        end)
+    else
+        if _G.SpeedLoop then _G.SpeedLoop:Disconnect() end
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.WalkSpeed = 16
+        end
+    end
+end)
+
+-- 2. ระบบหายตัว (Invisibility)
+createToggle("👻 ระบบหายตัวลอบฆ่า", "Invisibility", function(state)
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("LowerTorso") then
+        if state then
+            -- ทำการย้ายรูทพาร์ทหลบลงใต้ดินเพื่อพรางตัวจากเซิร์ฟเวอร์
+            _G.SavedRootPos = char.HumanoidRootPart.CFrame
+            char.LowerTorso.RootFrame.C0 = char.LowerTorso.RootFrame.C0 * CFrame.new(0, 500, 0)
+        else
+            if _G.SavedRootPos then
+                char.LowerTorso.RootFrame.C0 = CFrame.new(0, 0, 0)
+            end
+        end
+    end
+end)
+
+-- 3. ระบบฆ่าออโต้รอบตัว (Kill Aura)
+createToggle("⚔️ เปิดระบบ Kill Aura", "KillAura", function(state)
+    if state then
+        task.spawn(function()
+            while _G.KillAura do
+                task.wait(0.1)
+                for _, p in ipairs(Players:GetPlayers()) do
+                    if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") and p.Character:FindFirstChild("Humanoid") and p.Character.Humanoid.Health > 0 then
+                        local dist = (LocalPlayer.Character.HumanoidRootPart.Position - p.Character.HumanoidRootPart.Position).Magnitude
+                        if dist < 15 then -- ระยะ 15 บล็อกรอบตัว
+                            -- ยิง Remote เจาะจงฆ่า
+                            local args = { [1] = p.Character.HumanoidRootPart }
+                            Workspace.Remote.meleeEvent:FireServer(unpack(args))
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- 4. หมัดเดียวบิน (Super Punch)
+createToggle("🥊 หมัดเดียวบิน/จอด", "SuperPunch", function(state)
+    if state then
+        _G.PunchLoop = LocalPlayer.Character.Humanoid.AnimationPlayed:Connect(function(animState)
+            if animState.Animation.AnimationId == "rbxassetid://218504594" then -- ID ท่าต่อย
+                for _, p in ipairs(Players:GetPlayers()) do
+                    if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                        local dist = (LocalPlayer.Character.HumanoidRootPart.Position - p.Character.HumanoidRootPart.Position).Magnitude
+                        if dist < 8 then
+                            Workspace.Remote.meleeEvent:FireServer(p.Character.HumanoidRootPart)
+                        end
+                    end
+                end
+            end
+        end)
+    else
+        if _G.PunchLoop then _G.PunchLoop:Disconnect() end
+    end
+end)
+
+-- 5. ปุ่มรับปืนทุกกระบอกทันที (กดแล้วได้เลย ไม่ต้องมีสวิตช์เปิดปิด)
+local gunFrame = Instance.new("Frame", contentFrame)
+gunFrame.Size = UDim2.new(1, 0, 0, 46)
+gunFrame.BackgroundColor3 = panelColor
+gunFrame.ZIndex = 15
+Instance.new("UICorner", gunFrame).CornerRadius = UDim.new(0, 8)
+
+local gunLabel = Instance.new("TextLabel", gunFrame)
+gunLabel.Size = UDim2.new(0.65, 0, 1, 0)
+gunLabel.Position = UDim2.new(0, 12, 0, 0)
+gunLabel.BackgroundTransparency = 1
+gunLabel.Text = "🔫 เสกปืนทุกกระบอก"
+gunLabel.TextColor3 = textColor
+gunLabel.TextSize = 14
+gunLabel.Font = Enum.Font.GothamBold
+gunLabel.TextXAlignment = Enum.TextXAlignment.Left
+gunLabel.ZIndex = 16
+
+local gunBtn = Instance.new("TextButton", gunFrame)
+gunBtn.Size = UDim2.new(0, 70, 0, 28)
+gunBtn.Position = UDim2.new(1, -82, 0.5, -14)
+gunBtn.BackgroundColor3 = accentColor
+gunBtn.Text = "กดเสก"
+gunBtn.TextColor3 = textColor
+gunBtn.Font = Enum.Font.GothamBold
+gunBtn.TextSize = 13
+gunBtn.ZIndex = 16
+Instance.new("UICorner", gunBtn).CornerRadius = UDim.new(0, 6)
+
+gunBtn.MouseButton1Click:Connect(function()
+    local guns = {"M4A1", "Remington 870", "M9"}
+    for _, gun in ipairs(guns) do
+        local args = { [1] = Workspace.Prison_ITEMS.giver[gun].ITEMPICKUP }
+        Workspace.Remote.ItemHandler:InvokeServer(unpack(args))
+    end
+end)
+
+-- ==========================================
+-- 🔄 ระบบลากย้ายเมนู (Drag System)
+-- ==========================================
+local function makeDraggable(obj)
+    local dragging, dragInput, dragStart, startPos
+    obj.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true dragStart = input.Position startPos = obj.Position
+            input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+        end
+    end)
+    obj.InputChanged:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            obj.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+makeDraggable(toggleBtn)
+makeDraggable(mainFrame)
+
+local menuOpen = true
+toggleBtn.MouseButton1Click:Connect(function()
+    menuOpen = not menuOpen
+    mainFrame.Visible = menuOpen
+end)
